@@ -75,15 +75,3 @@ Two offline unit checks need no server:
 npm run test:lyrics
 npm run test:analysis
 ```
-
-## Checkpoint materials
-
-- [Hello world and Hello styles](http://localhost:5173/checks)
-
-## Scope and references
-
-*Low Tide* has authored syllable boundaries and notes. Uploaded songs are lyrics only: there is no melody import, automatic syllabification, sung synthesis or cross-device sync. The stress check needs the user to mark word onsets, and its accuracy on real singers must be measured by the team. Live model quality and latency also remain for the team to evaluate.
-
-The course brief and team notes informed the requirements and timing interaction. The linked Figma node could not be rendered because the connected seat reached its tool limit. The implementation follows the supplied description, with light panels and teal emphasis controls. The lyric display uses a serif face to distinguish the words being performed from the editing controls.
-
-[Course assignment](https://docs.google.com/document/d/1cfrxgHMlFfXeXybADRh1FuGOCThVNYmx-hNoeDMWHwo/edit) · [Team project notes](https://docs.google.com/document/d/1KWqyc_yG4QIhdFfUNNj7ZU5U_jaIiz27ZxqIkyZfa1Y/edit) · [Design reference](https://www.figma.com/design/KYbI0AjinkLEG6c2y1fUcu/?node-id=2007-375)
