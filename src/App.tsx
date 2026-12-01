@@ -343,7 +343,7 @@ export default function App() {
       <header className="topbar">
         <div className="bar-inner">
           <div className="brand">
-            <img src="/sculpt.svg" alt="" />
+            <img src={import.meta.env.BASE_URL + "sculpt.svg"} alt="" />
             <strong>Sculpt</strong>
             <i />
             <span>Writing Lyrics</span>

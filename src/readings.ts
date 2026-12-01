@@ -192,6 +192,9 @@ export async function fetchReadings(
 ): Promise<ReadingResult> {
   const cached = cachedReadings(song, lineId);
   if (cached) return { ...cached, ms: 0 };
+  // Static hosting (e.g. GitHub Pages) has no server, so no AI endpoint.
+  if (import.meta.env.VITE_STATIC === "1")
+    return { readings: offlineReadings(song, lineId), source: "Offline", ms: 0 };
   const line = song.lines[lineId];
   const list = candidates(line);
   const start = performance.now();

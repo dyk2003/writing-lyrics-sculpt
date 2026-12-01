@@ -25,6 +25,12 @@ npm run preview
 
 The build command checks TypeScript and produces `dist/`. The preview command serves the build and the readings endpoint together. Use the address printed by Vite. A different port has a separate browser library. A static file server alone cannot serve the interpretation endpoint.
 
+## Deploy to GitHub Pages
+
+`.github/workflows/deploy-pages.yml` builds a static copy on every push to `main`. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions** once. The site is then at `https://<user>.github.io/<repo>/`.
+
+GitHub Pages has no server, so the AI endpoint is off there and meaning cards use offline wording. Everything else (upload, fine-tune, recording, stress check, sheet and exports) works, and the microphone works because Pages uses HTTPS. Songs and takes are stored in each visitor’s own browser.
+
 ## Use it
 
 1. **Add a song.** Choose **New song from lyrics**, then paste the lyrics or pick a `.txt` file. Each sentence (ending in `. ! ?`) or line break becomes one line. `...` does not split a line, and a blank line followed by a heading such as `[Chorus]` starts a section. Check the preview, then **Create song**.

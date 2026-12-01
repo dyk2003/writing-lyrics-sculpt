@@ -5,7 +5,7 @@ import "./style.css";
 function Checks() {
   return (
     <main className="checks">
-      <a href="/">Back to studio</a>
+      <a href={import.meta.env.BASE_URL}>Back to studio</a>
       <section className="panel">
         <h1>Hello world</h1>
         <p>Rendered with React and TypeScript.</p>
@@ -54,5 +54,5 @@ function Checks() {
   );
 }
 createRoot(document.getElementById("root")!).render(
-  location.pathname === "/checks" ? <Checks /> : <App />,
+  location.pathname.replace(/\/$/, "").endsWith("/checks") ? <Checks /> : <App />,
 );
