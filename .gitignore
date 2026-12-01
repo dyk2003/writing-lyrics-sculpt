@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Local planning and course documents (kept on disk, not published)
+.claude/
+CHANGE_PLAN.md
+REQUIREMENTS_NOTES.md
+TA_DEMO.md
+TECHNICAL_REQUIREMENTS.md
+AI_ATTRIBUTION.md
