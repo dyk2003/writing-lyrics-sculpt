@@ -614,6 +614,11 @@ h1 {
 .graph-hint svg {
   color: #77897f;
 }
+.upload-hint {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
 .editor-foot {
   display: flex;
   align-items: center;

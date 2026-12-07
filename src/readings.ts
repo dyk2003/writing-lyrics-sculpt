@@ -30,8 +30,12 @@ const AUXILIARIES = new Set([
 const FUNCTION_WORDS = new Set([
   "a", "an", "the", "and", "or", "but", "so", "yet", "for", "of", "to", "in",
   "on", "at", "by", "with", "from", "as", "into", "onto", "than", "that",
-  "if", "then", "oh", "ooh", "ah", "yeah", "la", "na", "just",
+  "if", "then", "oh", "ooh", "ah", "yeah", "la", "na", "just", "it", "its",
 ]);
+
+/** Same word for de-duplication: "you" and "you'd" are one person. */
+const wordKey = (w: string) =>
+  clean(w).toLowerCase().replace(/['\u2019](d|ll|re|ve|m|s)$/, "");
 
 type Tagged = { tags: Set<string>; index: number };
 
@@ -64,18 +68,35 @@ function tagWords(words: string[]): Tagged[] {
   return out;
 }
 
-function classify(word: string, tags: Set<string>, seenVerb: boolean) {
+// "I", "we'd", "you're": a pronoun fused with a verb is always the subject.
+const SUBJECT_PRONOUNS = new Set(["i", "we", "he", "she", "they"]);
+const OBJECT_PRONOUNS = new Set(["me", "us", "him", "them"]);
+// "MY phone" (not yours) is about whose it is.
+const POSSESSIVES = new Set(["my", "your", "his", "our", "their"]);
+
+function pronounType(w: string, seenVerb: boolean): ReadingType {
+  const [base, suffix] = w.split(/['’]/);
+  if (suffix || SUBJECT_PRONOUNS.has(base) || POSSESSIVES.has(base))
+    return "who";
+  if (OBJECT_PRONOUNS.has(base)) return "target";
+  return seenVerb ? "target" : "who"; // you, it, her
+}
+
+function classify(
+  word: string,
+  tags: Set<string>,
+  seenVerb: boolean,
+  asksQuestion: boolean,
+) {
   const w = clean(word).toLowerCase();
   if (!w || FUNCTION_WORDS.has(w)) return null;
   if (NEGATIONS.has(w) || tags.has("Negative"))
     return { type: "negation" as ReadingType, score: 5 };
   if (QUESTION_WORDS.has(w) || tags.has("QuestionWord"))
-    return { type: "question" as ReadingType, score: 4 };
-  if (tags.has("Pronoun"))
-    return {
-      type: (seenVerb ? "target" : "who") as ReadingType,
-      score: 4,
-    };
+    // "call me when you landed": a linking word, not a question.
+    return asksQuestion ? { type: "question" as ReadingType, score: 4 } : null;
+  if (tags.has("Pronoun") || POSSESSIVES.has(w))
+    return { type: pronounType(w, seenVerb), score: 4 };
   if (AUXILIARIES.has(w) || tags.has("Copula") || tags.has("Auxiliary"))
     return null;
   if (tags.has("Preposition") || tags.has("Conjunction") || tags.has("Determiner"))
@@ -95,14 +116,24 @@ export function candidates(line: Line): Candidate[] {
   const scored: (Candidate & { score: number })[] = [];
   tagged.forEach(({ tags, index }) => {
     const word = line.words[index];
-    const c = classify(word, tags, seenVerb);
+    // A question word asks only in a "?" line or when it opens the line
+    // followed by a verb ("Why do you…", "Who taught…"), not in
+    // "When the water…" or "call me when you landed".
+    const next = tagged[index + 1];
+    const nextWord = clean(line.words[index + 1] ?? "").toLowerCase();
+    const asksQuestion =
+      /\?\s*$/.test(line.text) ||
+      (index === 0 &&
+        !!next &&
+        (AUXILIARIES.has(nextWord) || next.tags.has("Verb")));
+    const c = classify(word, tags, seenVerb, asksQuestion);
     if (tags.has("Verb")) seenVerb = true;
     if (c) scored.push({ index, word, ...c });
   });
-  // Repeated words ("you ... you") keep only their first appearance.
+  // Repeated words ("you ... you'd") keep only their first appearance.
   const seen = new Set<string>();
   let pool = scored.filter((c) => {
-    const k = clean(c.word).toLowerCase();
+    const k = wordKey(c.word);
     if (seen.has(k)) return false;
     seen.add(k);
     return true;
@@ -119,12 +150,14 @@ export function candidates(line: Line): Candidate[] {
         ({ word, index }) =>
           clean(word) &&
           !pool.some((c) => c.index === index) &&
-          !seen.has(clean(word).toLowerCase()),
+          !seen.has(wordKey(word)),
       )
       .sort((a, b) => clean(b.word).length - clean(a.word).length);
     for (const r of rest) {
       if (pool.length >= Math.min(3, line.words.length)) break;
-      seen.add(clean(r.word).toLowerCase());
+      // "Oh oh oh": offer each distinct word once.
+      if (seen.has(wordKey(r.word))) continue;
+      seen.add(wordKey(r.word));
       pool.push({ ...r, type: "quality", score: 0 });
     }
   }

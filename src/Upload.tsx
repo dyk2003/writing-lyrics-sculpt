@@ -177,6 +177,15 @@ export function Upload({
           <button className="text-btn" onClick={onClose} disabled={busy}>
             Cancel
           </button>
+          {!busy && (!title.trim() || !split.length) && (
+            <span className="upload-hint">
+              {!split.length && !title.trim()
+                ? "Add a title and lyrics to continue."
+                : !split.length
+                  ? "Add lyrics to continue."
+                  : "Add a song title to continue."}
+            </span>
+          )}
           <button
             className="btn primary"
             disabled={busy || !title.trim() || !split.length}

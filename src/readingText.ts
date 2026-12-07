@@ -13,13 +13,26 @@ export const typeLabels: Record<ReadingType, string> = {
   question: "Question",
 };
 
+const PEOPLE = new Set(["me", "us", "him", "her", "them", "you"]);
+const POSSESSIVES = new Set(["my", "your", "his", "her", "our", "their"]);
+// "I'll" → "I": the person, not the contraction.
+const person = (w: string) => w.replace(/['\u2019].*$/, "");
+
 const meanings: Record<ReadingType, (w: string) => string> = {
-  who: (w) => `It’s about “${w}” specifically, not anyone else.`,
+  who: (w) =>
+    POSSESSIVES.has(w.toLowerCase())
+      ? `Whose it is matters: “${w.toLowerCase()}”, not anyone else’s.`
+      : `It’s about “${person(w)}” specifically, not anyone else.`,
   negation: (w) => `A flat denial: “${w}”, with no exceptions.`,
   action: (w) => `The action itself is the point: “${w}”, not something else.`,
-  target: (w) => `The focus lands on “${w}”, rather than some other one.`,
-  quality: (w) => `How much it matters: “${w}”, not something milder.`,
-  question: (w) => `The question is the point: the speaker needs to know “${w.toLowerCase()}”.`,
+  target: (w) =>
+    PEOPLE.has(w.toLowerCase())
+      ? `It’s “${w}” the line points at, not someone else.`
+      : `The focus lands on “${w}”, rather than some other one.`,
+  quality: (w) =>
+    `Everything hinges on “${w.toLowerCase()}”: without it, the line would mean something else.`,
+  question: (w) =>
+    `The question is the point: the speaker needs to know “${w.toLowerCase()}”.`,
 };
 
 export function templateReading(
